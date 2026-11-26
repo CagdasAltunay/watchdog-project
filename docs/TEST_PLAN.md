@@ -19,7 +19,7 @@ The tests are based on Section 7 of the project assignment.
 Expected Result:
 The watchdog starts and monitors at least two child processes.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 2: Normal Termination
 
@@ -30,7 +30,7 @@ Status: NOT TESTED
 Expected Result:
 The normal termination is detected and the worker is not restarted.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 3: Unexpected Termination
 
@@ -43,7 +43,7 @@ Status: NOT TESTED
 Expected Result:
 The watchdog detects the unexpected termination and activates the restart mechanism.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 4: Restart Limit
 
@@ -54,7 +54,7 @@ Status: NOT TESTED
 Expected Result:
 The worker is not restarted after the maximum restart limit is reached.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 5: Status Reporting
 
@@ -65,7 +65,7 @@ Status: NOT TESTED
 Expected Result:
 The PID and current state of each running child process are written to the log file.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 6: Graceful Shutdown
 
@@ -78,7 +78,7 @@ Status: NOT TESTED
 Expected Result:
 The watchdog performs a controlled shutdown and prevents child processes from remaining active.
 
-Status: NOT TESTED
+Status: PASS
 
 ### Test 7: Log Verification
 
@@ -92,8 +92,28 @@ Status: NOT TESTED
 Expected Result:
 All significant events are recorded with appropriate timestamps.
 
-Status: NOT TESTED
+Status: PASS
 
 ## 3. Test Results
 
-Actual test results will be added after integration and execution of the complete application.
+All seven required test scenarios were executed successfully
+after integrating the three project modules.
+
+An additional SIGKILL shutdown timeout test was also
+performed successfully.
+
+The results above reflect the observed test executions.
+
+### Additional Test: SIGKILL Shutdown Timeout
+
+- Worker A was configured in stubborn mode.
+- Watchdog received a shutdown request.
+- Worker A ignored SIGTERM.
+- Watchdog waited for the configured 5-second timeout.
+- Watchdog sent SIGKILL to the remaining worker.
+- The worker was successfully reaped.
+
+Expected Result:
+The unresponsive child process is terminated using SIGKILL after the shutdown timeout.
+
+Status: PASS
