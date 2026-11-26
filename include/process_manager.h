@@ -33,6 +33,9 @@
 /* Period of the SIGALRM-driven health check, in seconds. */
 #define PM_CHECK_INTERVAL_SEC  5
 
+/* Timer period during shutdown, so the main loop can enforce its timeout. */
+#define PM_SHUTDOWN_TICK_SEC   1
+
 /* Worker executable started by exec(); the Makefile builds it here. */
 #define PM_WORKER_PATH         "./worker"
 
@@ -82,8 +85,15 @@ int pm_start_all(void);
 void pm_process_events(void);
 
 /*
- * Enters shutdown mode: no child is started or restarted after this call,
- * and the periodic timer is stopped.
+ * Enters shutdown mode: no child is started or restarted after this call.
+ * The periodic timer switches to PM_SHUTDOWN_TICK_SEC ticks, so a main loop
+ * blocked in pause() / sigsuspend() wakes up at least once per tick and can
+ * enforce its shutdown timeout even if no child terminates.
+ * Typical sequence (main):
+ *   pm_begin_shutdown();
+ *   pm_signal_all(SIGTERM);
+ *   while (pm_alive_count() > 0 && !timeout) { wait; pm_process_events(); }
+ *   if (pm_alive_count() > 0) { pm_signal_all(SIGKILL); wait and reap again; }
  */
 void pm_begin_shutdown(void);
 
@@ -93,7 +103,10 @@ void pm_begin_shutdown(void);
  */
 int pm_signal_all(int sig);
 
-/* Returns the number of children that are still running. */
+/*
+ * Returns the number of children that are still running. A child is counted
+ * until it has been reaped, so call pm_process_events() before checking.
+ */
 int pm_alive_count(void);
 
 /* Returns the number of configured child slots. */

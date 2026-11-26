@@ -81,6 +81,21 @@ static void on_sigalrm(int sig)
     g_alarm_pending = 1;
 }
 
+/* (Re)arms the repeating ITIMER_REAL timer with the given period. */
+static int set_timer_period(int seconds)
+{
+    struct itimerval tv;
+
+    memset(&tv, 0, sizeof(tv));
+    tv.it_value.tv_sec    = seconds; /* first expiry */
+    tv.it_interval.tv_sec = seconds; /* then periodic */
+    if (setitimer(ITIMER_REAL, &tv, NULL) == -1) {
+        log_event("ERROR setitimer() failed: %s", strerror(errno));
+        return -1;
+    }
+    return 0;
+}
+
 /*
  * Installs the SIGALRM handler and starts a repeating ITIMER_REAL timer
  * that fires every PM_CHECK_INTERVAL_SEC seconds.
@@ -88,7 +103,6 @@ static void on_sigalrm(int sig)
 static int start_periodic_timer(void)
 {
     struct sigaction sa;
-    struct itimerval tv;
 
     memset(&sa, 0, sizeof(sa));
     sa.sa_handler = on_sigalrm;
@@ -99,13 +113,8 @@ static int start_periodic_timer(void)
         return -1;
     }
 
-    memset(&tv, 0, sizeof(tv));
-    tv.it_value.tv_sec    = PM_CHECK_INTERVAL_SEC; /* first expiry */
-    tv.it_interval.tv_sec = PM_CHECK_INTERVAL_SEC; /* then periodic */
-    if (setitimer(ITIMER_REAL, &tv, NULL) == -1) {
-        log_event("ERROR setitimer() failed: %s", strerror(errno));
+    if (set_timer_period(PM_CHECK_INTERVAL_SEC) == -1)
         return -1;
-    }
     log_event("TIMER periodic check every %d s", PM_CHECK_INTERVAL_SEC);
     return 0;
 }
@@ -429,6 +438,55 @@ void pm_process_events(void)
     }
 
     restart_crashed_children();
+}
+
+void pm_begin_shutdown(void)
+{
+    if (g_shutting_down)
+        return;
+
+    g_shutting_down = 1;
+    log_event("SHUTDOWN process manager: no more starts or restarts");
+
+    /* Faster ticks so the main loop can enforce its shutdown timeout. */
+    if (g_initialized)
+        set_timer_period(PM_SHUTDOWN_TICK_SEC);
+}
+
+int pm_signal_all(int sig)
+{
+    int i;
+    int sent = 0;
+
+    for (i = 0; i < g_child_count; i++) {
+        child_info_t *c = &g_children[i];
+
+        if (c->state != CHILD_RUNNING || c->pid <= 0)
+            continue;
+
+        if (kill(c->pid, sig) == 0) {
+            sent++;
+            log_event("SIGNAL sent %s to %s pid=%ld",
+                      strsignal(sig), c->name, (long)c->pid);
+        } else if (errno != ESRCH) {
+            /* ESRCH: already dead, it will be reaped on the next event. */
+            log_event("ERROR kill(%ld, %d) for %s failed: %s",
+                      (long)c->pid, sig, c->name, strerror(errno));
+        }
+    }
+    return sent;
+}
+
+int pm_alive_count(void)
+{
+    int i;
+    int alive = 0;
+
+    for (i = 0; i < g_child_count; i++) {
+        if (g_children[i].state == CHILD_RUNNING)
+            alive++;
+    }
+    return alive;
 }
 
 int pm_get_child_count(void)
