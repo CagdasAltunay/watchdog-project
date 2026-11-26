@@ -41,6 +41,8 @@ static int          g_shutting_down = 0;
 /* Set by the SIGCHLD handler, consumed by pm_process_events(). */
 static volatile sig_atomic_t g_sigchld_pending = 0;
 
+static pid_t spawn_child(child_info_t *c);
+
 /* ------------------------------------------------------------------------ */
 /* Signal handlers (async-signal-safe: they only set a flag)                 */
 /* ------------------------------------------------------------------------ */
@@ -132,6 +134,42 @@ static void handle_child_exit(child_info_t *c, int status)
         log_event("CRASH %s pid=%ld exit_code=%d after %lds "
                   "(unexpected termination)",
                   c->name, pid, c->last_exit_code, uptime);
+}
+
+/*
+ * Bounded automatic restart. Every CRASHED child is restarted while its
+ * restart_count is below PM_MAX_RESTARTS; once the limit is reached it is
+ * marked FAILED and never started again, so the watchdog cannot enter an
+ * infinite restart loop. A failed fork() also consumes an attempt, so the
+ * retry is bounded as well. Nothing is restarted during shutdown.
+ */
+static void restart_crashed_children(void)
+{
+    int i;
+
+    if (g_shutting_down)
+        return;
+
+    for (i = 0; i < g_child_count; i++) {
+        child_info_t *c = &g_children[i];
+
+        if (c->state != CHILD_CRASHED)
+            continue;
+
+        if (c->restart_count >= PM_MAX_RESTARTS) {
+            c->state = CHILD_FAILED;
+            log_event("GIVEUP %s restart limit (%d) reached, "
+                      "no further restart attempts",
+                      c->name, PM_MAX_RESTARTS);
+            continue;
+        }
+
+        c->restart_count++;
+        log_event("RESTART %s attempt %d/%d",
+                  c->name, c->restart_count, PM_MAX_RESTARTS);
+        if (spawn_child(c) == -1)
+            log_event("ERROR restart of %s failed, will retry", c->name);
+    }
 }
 
 /*
@@ -304,6 +342,8 @@ void pm_process_events(void)
         g_sigchld_pending = 0;
         reap_children();
     }
+
+    restart_crashed_children();
 }
 
 int pm_get_child_count(void)
