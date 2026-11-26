@@ -2,7 +2,7 @@
 
 #include "signal_manager.h"
 #include "process_manager.h"
-
+#include "logger.h"
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -12,16 +12,18 @@
 
 #define SHUTDOWN_TIMEOUT_SECONDS 5
 
+
 /*
- * Temporary status output for integration testing.
- * Student 3's logger/reporting function will replace this later.
+ * Writes the status report of running child processes
+ * to the log file.
  */
-static void print_status_to_console(void)
+static void log_status_to_file(void)
 {
     int i;
+    int running_count = 0;
     int child_count = pm_get_child_count();
 
-    printf("Status report (temporary console output):\n");
+    log_event("========== PROCESS STATUS REPORT ==========");
 
     for (i = 0; i < child_count; i++) {
         const child_info_t *child = pm_get_child(i);
@@ -30,17 +32,22 @@ static void print_status_to_console(void)
             continue;
 
         if (child->state == CHILD_RUNNING && child->pid > 0) {
-            printf("  %s: PID=%ld, state=%s\n",
-                   child->name, (long)child->pid,
-                   pm_state_str(child->state));
-        } else {
-            printf("  %s: PID=none, state=%s\n",
-                   child->name, pm_state_str(child->state));
+            log_event("STATUS %s PID=%ld STATE=%s",
+                      child->name,
+                      (long)child->pid,
+                      pm_state_str(child->state));
+
+            running_count++;
         }
     }
 
-    fflush(stdout);
+    if (running_count == 0) {
+        log_event("STATUS: No running child processes.");
+    }
+
+    log_event("============================================");
 }
+
 
 /*
  * Stop all supervised children. The process manager's one-second SIGALRM
@@ -50,8 +57,8 @@ static int shutdown_children(const sigset_t *wait_mask)
 {
     time_t deadline;
 
-    pm_process_events();
     pm_begin_shutdown();
+    pm_process_events();
     (void)pm_signal_all(SIGTERM);
 
     deadline = time(NULL) + SHUTDOWN_TIMEOUT_SECONDS;
@@ -127,25 +134,40 @@ int main(void)
         (void)sigprocmask(SIG_SETMASK, &previous_mask, NULL);
         return EXIT_FAILURE;
     }
+    if (logger_init("watchdog.log") == -1) {
+    fprintf(stderr, "logger_init failed.\n");
+    (void)sigprocmask(SIG_SETMASK, &previous_mask, NULL);
+    return EXIT_FAILURE;
+}
 
+log_event("WATCHDOG initialization started");
     /* Student 2's module installs SIGCHLD/SIGALRM handlers and its timer. */
     if (pm_init() == -1) {
         fprintf(stderr, "pm_init failed.\n");
+        log_event("ERROR pm_init failed");
         (void)sigprocmask(SIG_SETMASK, &previous_mask, NULL);
+        logger_close();
         return EXIT_FAILURE;
     }
 
     /* Restore the caller's mask for unrelated signals, but unblock all five
      * managed signals atomically whenever sigsuspend() waits. */
     wait_mask = previous_mask;
+
     if (sigdelset(&wait_mask, SIGINT) == -1 ||
         sigdelset(&wait_mask, SIGTERM) == -1 ||
         sigdelset(&wait_mask, SIGUSR1) == -1 ||
         sigdelset(&wait_mask, SIGCHLD) == -1 ||
         sigdelset(&wait_mask, SIGALRM) == -1) {
+
         perror("sigdelset");
+
         (void)shutdown_children(&wait_mask);
         (void)sigprocmask(SIG_SETMASK, &previous_mask, NULL);
+
+        log_event("ERROR while preparing signal wait mask");
+        logger_close();
+
         return EXIT_FAILURE;
     }
 
@@ -158,18 +180,21 @@ int main(void)
                 "Unable to start the required minimum of two child processes.\n");
         (void)shutdown_children(&wait_mask);
         (void)sigprocmask(SIG_SETMASK, &previous_mask, NULL);
+        log_event("ERROR unable to start minimum required children");
+        logger_close();
         return EXIT_FAILURE;
     }
 
     /* Main event loop: all signal work is performed outside handlers. */
     for (;;) {
-        pm_process_events();
 
         if (signal_manager_shutdown_requested())
             break;
 
+        pm_process_events();
+
         if (signal_manager_status_requested()) {
-            print_status_to_console();
+            log_status_to_file();
             signal_manager_clear_status_request();
         }
 
@@ -192,6 +217,8 @@ int main(void)
         perror("sigprocmask restore");
         exit_status = EXIT_FAILURE;
     }
+    log_event("WATCHDOG shutdown completed (exit_status=%d)", exit_status);
 
+    logger_close();
     return exit_status;
 }
