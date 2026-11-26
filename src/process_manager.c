@@ -12,6 +12,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -41,7 +42,11 @@ static int          g_shutting_down = 0;
 /* Set by the SIGCHLD handler, consumed by pm_process_events(). */
 static volatile sig_atomic_t g_sigchld_pending = 0;
 
+/* Set by the SIGALRM handler (periodic timer), consumed by pm_process_events(). */
+static volatile sig_atomic_t g_alarm_pending = 0;
+
 static pid_t spawn_child(child_info_t *c);
+static void  reap_children(void);
 
 /* ------------------------------------------------------------------------ */
 /* Signal handlers (async-signal-safe: they only set a flag)                 */
@@ -67,6 +72,41 @@ static int install_sigchld_handler(void)
         log_event("ERROR sigaction(SIGCHLD) failed: %s", strerror(errno));
         return -1;
     }
+    return 0;
+}
+
+static void on_sigalrm(int sig)
+{
+    (void)sig;
+    g_alarm_pending = 1;
+}
+
+/*
+ * Installs the SIGALRM handler and starts a repeating ITIMER_REAL timer
+ * that fires every PM_CHECK_INTERVAL_SEC seconds.
+ */
+static int start_periodic_timer(void)
+{
+    struct sigaction sa;
+    struct itimerval tv;
+
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = on_sigalrm;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_RESTART;
+    if (sigaction(SIGALRM, &sa, NULL) == -1) {
+        log_event("ERROR sigaction(SIGALRM) failed: %s", strerror(errno));
+        return -1;
+    }
+
+    memset(&tv, 0, sizeof(tv));
+    tv.it_value.tv_sec    = PM_CHECK_INTERVAL_SEC; /* first expiry */
+    tv.it_interval.tv_sec = PM_CHECK_INTERVAL_SEC; /* then periodic */
+    if (setitimer(ITIMER_REAL, &tv, NULL) == -1) {
+        log_event("ERROR setitimer() failed: %s", strerror(errno));
+        return -1;
+    }
+    log_event("TIMER periodic check every %d s", PM_CHECK_INTERVAL_SEC);
     return 0;
 }
 
@@ -170,6 +210,43 @@ static void restart_crashed_children(void)
         if (spawn_child(c) == -1)
             log_event("ERROR restart of %s failed, will retry", c->name);
     }
+}
+
+/*
+ * Periodic health check, run from the main flow when SIGALRM has fired.
+ *   1. Reaps children even if no SIGCHLD was seen. Signals are not queued
+ *      and can be lost, so this is a safety net against missed terminations
+ *      and zombie processes.
+ *   2. Verifies with kill(pid, 0) that every RUNNING child still exists.
+ *   3. Logs a one-line summary of all child states.
+ * Children left in CRASHED state (e.g. a failed fork) are retried by
+ * restart_crashed_children(), which pm_process_events() runs afterwards.
+ */
+static void periodic_check(void)
+{
+    int counts[CHILD_STOPPED + 1];
+    int i;
+
+    reap_children();
+
+    memset(counts, 0, sizeof(counts));
+    for (i = 0; i < g_child_count; i++) {
+        child_info_t *c = &g_children[i];
+
+        if (c->state == CHILD_RUNNING && kill(c->pid, 0) == -1 &&
+            errno == ESRCH) {
+            log_event("WARN %s pid=%ld no longer exists, marking as crashed",
+                      c->name, (long)c->pid);
+            c->pid   = -1;
+            c->state = CHILD_CRASHED;
+        }
+        counts[c->state]++;
+    }
+
+    log_event("CHECK running=%d exited=%d crashed=%d failed=%d stopped=%d",
+              counts[CHILD_RUNNING], counts[CHILD_EXITED],
+              counts[CHILD_CRASHED], counts[CHILD_FAILED],
+              counts[CHILD_STOPPED]);
 }
 
 /*
@@ -304,8 +381,11 @@ int pm_init(void)
     load_default_children();
     g_shutting_down   = 0;
     g_sigchld_pending = 0;
+    g_alarm_pending   = 0;
 
     if (install_sigchld_handler() == -1)
+        return -1;
+    if (start_periodic_timer() == -1)
         return -1;
 
     g_initialized = 1;
@@ -341,6 +421,11 @@ void pm_process_events(void)
     if (g_sigchld_pending) {
         g_sigchld_pending = 0;
         reap_children();
+    }
+
+    if (g_alarm_pending) {
+        g_alarm_pending = 0;
+        periodic_check();
     }
 
     restart_crashed_children();
