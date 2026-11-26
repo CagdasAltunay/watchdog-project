@@ -1,0 +1,200 @@
+[2026-11-27 01:51:49] WATCHDOG initialization started
+[2026-11-27 01:51:49] TIMER periodic check every 5 s
+[2026-11-27 01:51:49] START worker-A pid=4125 mode=forever duration=0 restarts=0/3
+[2026-11-27 01:51:49] START worker-B pid=4126 mode=crash duration=5 restarts=0/3
+[2026-11-27 01:51:49] START worker-C pid=4127 mode=normal duration=8 restarts=0/3
+[2026-11-27 01:51:49] STARTUP 3 of 3 children started
+[2026-11-27 01:51:54] CHECK running=3 exited=0 crashed=0 failed=0 stopped=0
+[2026-11-27 01:51:54] CRASH worker-B pid=4126 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:51:54] RESTART worker-B attempt 1/3
+[2026-11-27 01:51:54] START worker-B pid=4128 mode=crash duration=5 restarts=1/3
+[2026-11-27 01:51:57] EXIT worker-C pid=4127 exit_code=0 after 8s (normal termination)
+[2026-11-27 01:51:59] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:51:59] CRASH worker-B pid=4128 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:51:59] RESTART worker-B attempt 2/3
+[2026-11-27 01:51:59] START worker-B pid=4129 mode=crash duration=5 restarts=2/3
+[2026-11-27 01:52:04] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:52:04] CRASH worker-B pid=4129 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:52:04] RESTART worker-B attempt 3/3
+[2026-11-27 01:52:04] START worker-B pid=4130 mode=crash duration=5 restarts=3/3
+[2026-11-27 01:52:09] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:52:09] CRASH worker-B pid=4130 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:52:09] GIVEUP worker-B restart limit (3) reached, no further restart attempts
+[2026-11-27 01:52:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:52:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:33] ========== PROCESS STATUS REPORT ==========
+[2026-11-27 01:53:33] STATUS worker-A PID=4125 STATE=RUNNING
+[2026-11-27 01:53:33] ============================================
+[2026-11-27 01:53:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:53:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:23] CRASH worker-A pid=4125 killed by signal 9 (Killed) after 154s (unexpected termination)
+[2026-11-27 01:54:23] RESTART worker-A attempt 1/3
+[2026-11-27 01:54:23] START worker-A pid=4229 mode=forever duration=0 restarts=1/3
+[2026-11-27 01:54:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:54:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:55:35] SHUTDOWN process manager: no more starts or restarts
+[2026-11-27 01:55:35] SIGNAL sent Terminated to worker-A pid=4229
+[2026-11-27 01:55:35] STOPPED worker-A pid=4229 by signal 15 (Terminated) during shutdown
+[2026-11-27 01:55:35] WATCHDOG shutdown completed (exit_status=0)
+[2026-11-27 01:56:48] WATCHDOG initialization started
+[2026-11-27 01:56:48] TIMER periodic check every 5 s
+[2026-11-27 01:56:48] START worker-A pid=4292 mode=forever duration=0 restarts=0/3
+[2026-11-27 01:56:48] START worker-B pid=4293 mode=crash duration=5 restarts=0/3
+[2026-11-27 01:56:48] START worker-C pid=4294 mode=normal duration=8 restarts=0/3
+[2026-11-27 01:56:48] STARTUP 3 of 3 children started
+[2026-11-27 01:56:53] CHECK running=3 exited=0 crashed=0 failed=0 stopped=0
+[2026-11-27 01:56:53] CRASH worker-B pid=4293 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:56:53] RESTART worker-B attempt 1/3
+[2026-11-27 01:56:53] START worker-B pid=4295 mode=crash duration=5 restarts=1/3
+[2026-11-27 01:56:56] EXIT worker-C pid=4294 exit_code=0 after 8s (normal termination)
+[2026-11-27 01:56:58] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:56:58] CRASH worker-B pid=4295 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:56:58] RESTART worker-B attempt 2/3
+[2026-11-27 01:56:58] START worker-B pid=4296 mode=crash duration=5 restarts=2/3
+[2026-11-27 01:57:03] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:57:03] CRASH worker-B pid=4296 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:57:03] RESTART worker-B attempt 3/3
+[2026-11-27 01:57:03] START worker-B pid=4297 mode=crash duration=5 restarts=3/3
+[2026-11-27 01:57:08] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 01:57:08] CRASH worker-B pid=4297 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 01:57:08] GIVEUP worker-B restart limit (3) reached, no further restart attempts
+[2026-11-27 01:57:13] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:57:18] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:57:23] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 01:57:23] SHUTDOWN process manager: no more starts or restarts
+[2026-11-27 01:57:23] SIGNAL sent Terminated to worker-A pid=4292
+[2026-11-27 01:57:23] STOPPED worker-A pid=4292 by signal 15 (Terminated) during shutdown
+[2026-11-27 01:57:23] WATCHDOG shutdown completed (exit_status=0)
+[2026-11-27 02:01:14] WATCHDOG initialization started
+[2026-11-27 02:01:14] TIMER periodic check every 5 s
+[2026-11-27 02:01:14] START worker-A pid=4428 mode=stubborn duration=0 restarts=0/3
+[2026-11-27 02:01:14] START worker-B pid=4429 mode=crash duration=5 restarts=0/3
+[2026-11-27 02:01:14] START worker-C pid=4430 mode=normal duration=8 restarts=0/3
+[2026-11-27 02:01:14] STARTUP 3 of 3 children started
+[2026-11-27 02:01:19] CHECK running=3 exited=0 crashed=0 failed=0 stopped=0
+[2026-11-27 02:01:19] CRASH worker-B pid=4429 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:01:19] RESTART worker-B attempt 1/3
+[2026-11-27 02:01:19] START worker-B pid=4431 mode=crash duration=5 restarts=1/3
+[2026-11-27 02:01:22] EXIT worker-C pid=4430 exit_code=0 after 8s (normal termination)
+[2026-11-27 02:01:24] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:01:24] CRASH worker-B pid=4431 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:01:24] RESTART worker-B attempt 2/3
+[2026-11-27 02:01:24] START worker-B pid=4441 mode=crash duration=5 restarts=2/3
+[2026-11-27 02:01:29] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:01:29] CRASH worker-B pid=4441 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:01:29] RESTART worker-B attempt 3/3
+[2026-11-27 02:01:29] START worker-B pid=4451 mode=crash duration=5 restarts=3/3
+[2026-11-27 02:01:34] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:01:34] CRASH worker-B pid=4451 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:01:34] GIVEUP worker-B restart limit (3) reached, no further restart attempts
+[2026-11-27 02:01:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:01:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:01:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:01:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:01:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:02:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:29] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:34] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:39] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:47] SHUTDOWN process manager: no more starts or restarts
+[2026-11-27 02:03:47] SIGNAL sent Terminated to worker-A pid=4428
+[2026-11-27 02:03:48] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:50] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:51] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:52] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:03:52] SIGNAL sent Killed to worker-A pid=4428
+[2026-11-27 02:03:52] STOPPED worker-A pid=4428 by signal 9 (Killed) during shutdown
+[2026-11-27 02:03:52] WATCHDOG shutdown completed (exit_status=0)
+[2026-11-27 02:06:19] WATCHDOG initialization started
+[2026-11-27 02:06:19] TIMER periodic check every 5 s
+[2026-11-27 02:06:19] START worker-A pid=4543 mode=stubborn duration=0 restarts=0/3
+[2026-11-27 02:06:19] START worker-B pid=4544 mode=crash duration=5 restarts=0/3
+[2026-11-27 02:06:19] START worker-C pid=4545 mode=normal duration=8 restarts=0/3
+[2026-11-27 02:06:19] STARTUP 3 of 3 children started
+[2026-11-27 02:06:24] CHECK running=3 exited=0 crashed=0 failed=0 stopped=0
+[2026-11-27 02:06:24] CRASH worker-B pid=4544 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:06:24] RESTART worker-B attempt 1/3
+[2026-11-27 02:06:24] START worker-B pid=4546 mode=crash duration=5 restarts=1/3
+[2026-11-27 02:06:27] EXIT worker-C pid=4545 exit_code=0 after 8s (normal termination)
+[2026-11-27 02:06:29] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:06:29] CRASH worker-B pid=4546 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:06:29] RESTART worker-B attempt 2/3
+[2026-11-27 02:06:29] START worker-B pid=4556 mode=crash duration=5 restarts=2/3
+[2026-11-27 02:06:34] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:06:34] CRASH worker-B pid=4556 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:06:34] RESTART worker-B attempt 3/3
+[2026-11-27 02:06:34] START worker-B pid=4557 mode=crash duration=5 restarts=3/3
+[2026-11-27 02:06:39] CHECK running=2 exited=1 crashed=0 failed=0 stopped=0
+[2026-11-27 02:06:39] CRASH worker-B pid=4557 exit_code=1 after 5s (unexpected termination)
+[2026-11-27 02:06:39] GIVEUP worker-B restart limit (3) reached, no further restart attempts
+[2026-11-27 02:06:44] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:06:49] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:06:54] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:06:59] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:04] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:09] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:14] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:19] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:20] SHUTDOWN process manager: no more starts or restarts
+[2026-11-27 02:07:20] SIGNAL sent Terminated to worker-A pid=4543
+[2026-11-27 02:07:21] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:22] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:23] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:24] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:25] CHECK running=1 exited=1 crashed=0 failed=1 stopped=0
+[2026-11-27 02:07:25] SIGNAL sent Killed to worker-A pid=4543
+[2026-11-27 02:07:25] STOPPED worker-A pid=4543 by signal 9 (Killed) during shutdown
+[2026-11-27 02:07:25] WATCHDOG shutdown completed (exit_status=0)
