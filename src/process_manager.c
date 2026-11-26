@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -37,9 +38,133 @@ static int          g_child_count   = 0;
 static int          g_initialized   = 0;
 static int          g_shutting_down = 0;
 
+/* Set by the SIGCHLD handler, consumed by pm_process_events(). */
+static volatile sig_atomic_t g_sigchld_pending = 0;
+
+/* ------------------------------------------------------------------------ */
+/* Signal handlers (async-signal-safe: they only set a flag)                 */
+/* ------------------------------------------------------------------------ */
+
+static void on_sigchld(int sig)
+{
+    (void)sig;
+    g_sigchld_pending = 1;
+}
+
+static int install_sigchld_handler(void)
+{
+    struct sigaction sa;
+
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = on_sigchld;
+    sigemptyset(&sa.sa_mask);
+    /* SA_NOCLDSTOP: only terminations, not stop/continue, raise SIGCHLD.
+     * SA_RESTART: slow system calls interrupted by SIGCHLD are restarted. */
+    sa.sa_flags = SA_NOCLDSTOP | SA_RESTART;
+    if (sigaction(SIGCHLD, &sa, NULL) == -1) {
+        log_event("ERROR sigaction(SIGCHLD) failed: %s", strerror(errno));
+        return -1;
+    }
+    return 0;
+}
+
 /* ------------------------------------------------------------------------ */
 /* Internal helpers                                                          */
 /* ------------------------------------------------------------------------ */
+
+static child_info_t *find_child_by_pid(pid_t pid)
+{
+    int i;
+
+    for (i = 0; i < g_child_count; i++) {
+        if (g_children[i].pid == pid)
+            return &g_children[i];
+    }
+    return NULL;
+}
+
+/*
+ * Records how a reaped child ended and moves it to its next state:
+ *   - during shutdown            -> STOPPED
+ *   - exit status 0              -> EXITED  (normal termination)
+ *   - non-zero exit or a signal  -> CRASHED (unexpected termination)
+ */
+static void handle_child_exit(child_info_t *c, int status)
+{
+    long pid    = (long)c->pid;
+    long uptime = (long)(time(NULL) - c->start_time);
+
+    c->pid = -1;
+
+    if (WIFEXITED(status)) {
+        c->last_exit_code = WEXITSTATUS(status);
+        c->last_signal    = 0;
+    } else if (WIFSIGNALED(status)) {
+        c->last_exit_code = -1;
+        c->last_signal    = WTERMSIG(status);
+    }
+
+    if (g_shutting_down) {
+        c->state = CHILD_STOPPED;
+        if (c->last_signal != 0)
+            log_event("STOPPED %s pid=%ld by signal %d (%s) during shutdown",
+                      c->name, pid, c->last_signal, strsignal(c->last_signal));
+        else
+            log_event("STOPPED %s pid=%ld exit_code=%d during shutdown",
+                      c->name, pid, c->last_exit_code);
+        return;
+    }
+
+    if (c->last_signal == 0 && c->last_exit_code == 0) {
+        c->state = CHILD_EXITED;
+        log_event("EXIT %s pid=%ld exit_code=0 after %lds (normal termination)",
+                  c->name, pid, uptime);
+        return;
+    }
+
+    c->state = CHILD_CRASHED;
+    if (c->last_signal != 0)
+        log_event("CRASH %s pid=%ld killed by signal %d (%s) after %lds "
+                  "(unexpected termination)",
+                  c->name, pid, c->last_signal, strsignal(c->last_signal),
+                  uptime);
+    else
+        log_event("CRASH %s pid=%ld exit_code=%d after %lds "
+                  "(unexpected termination)",
+                  c->name, pid, c->last_exit_code, uptime);
+}
+
+/*
+ * Reaps every terminated child without blocking. One SIGCHLD may stand for
+ * several terminations (signals are not queued), so waitpid() is called in a
+ * loop until no more terminated children are left. This also prevents
+ * zombie processes.
+ */
+static void reap_children(void)
+{
+    for (;;) {
+        int status;
+        pid_t pid = waitpid(-1, &status, WNOHANG);
+        child_info_t *c;
+
+        if (pid == 0)
+            break;                      /* children exist, none finished */
+        if (pid == -1) {
+            if (errno == EINTR)
+                continue;
+            if (errno != ECHILD)        /* ECHILD: no children at all */
+                log_event("ERROR waitpid() failed: %s", strerror(errno));
+            break;
+        }
+
+        c = find_child_by_pid(pid);
+        if (c == NULL) {
+            log_event("WARN reaped unknown child pid=%ld", (long)pid);
+            continue;
+        }
+        handle_child_exit(c, status);
+    }
+}
 
 /*
  * Runs in the child between fork() and exec(). exec() resets caught signals
@@ -139,8 +264,13 @@ int pm_init(void)
         return 0;
 
     load_default_children();
-    g_shutting_down = 0;
-    g_initialized   = 1;
+    g_shutting_down   = 0;
+    g_sigchld_pending = 0;
+
+    if (install_sigchld_handler() == -1)
+        return -1;
+
+    g_initialized = 1;
     return 0;
 }
 
@@ -161,6 +291,19 @@ int pm_start_all(void)
 
     log_event("STARTUP %d of %d children started", started, g_child_count);
     return started > 0 ? started : -1;
+}
+
+void pm_process_events(void)
+{
+    if (!g_initialized)
+        return;
+
+    /* Clear the flag before reaping: a SIGCHLD that arrives while we are
+     * reaping sets it again and is handled on the next call. */
+    if (g_sigchld_pending) {
+        g_sigchld_pending = 0;
+        reap_children();
+    }
 }
 
 int pm_get_child_count(void)
